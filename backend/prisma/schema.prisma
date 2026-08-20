@@ -1,0 +1,78 @@
+// =====================================================
+// BeloSystem — Prisma Schema
+// Base de datos: PostgreSQL
+// Generador: prisma-client-js (CJS para compatibilidad con NestJS)
+// =====================================================
+
+generator client {
+  provider             = "prisma-client-js"
+  output               = "../src/generated/prisma"
+  moduleFormat         = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+  // NOTA: En Prisma v7, la URL de conexion se configura en prisma.config.ts
+  // No se declara aqui para evitar duplicacion y conflictos.
+}
+
+// ─── Roles de usuario (RBAC) ─────────────────────────────────
+enum Role {
+  ADMIN
+  CAJERO
+  VENDEDOR
+  SUPERVISOR
+}
+
+// ─── Usuario del sistema ──────────────────────────────────────
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  username     String   @unique
+  passwordHash String
+  role         Role     @default(VENDEDOR)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Tokens de refresh almacenados (permite revocar sesiones)
+  refreshTokens RefreshToken[]
+
+  // Entradas de auditoria generadas por este usuario
+  auditLogs AuditLog[]
+
+  @@map("users")
+}
+
+// ─── Refresh Tokens ───────────────────────────────────────────
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    Int
+  expiresAt DateTime
+  isRevoked Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+// ─── Tabla de Auditoria (log inalterable) ─────────────────────
+// Registra eventos criticos del sistema para trazabilidad
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int?     // Puede ser null si es una accion del sistema
+  action     String   // Ej: "USER_LOGIN", "SALE_CREATED", "PRICE_UPDATED"
+  entity     String?  // Entidad afectada, ej: "User", "Sale"
+  entityId   String?  // ID del registro afectado
+  oldValues  Json?    // Snapshot antes del cambio
+  newValues  Json?    // Snapshot despues del cambio
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}

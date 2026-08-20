@@ -1,0 +1,66 @@
+services:
+  # ─── Base de datos PostgreSQL ─────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: belosystem_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: belouser
+      POSTGRES_PASSWORD: belopassword
+      POSTGRES_DB: belosystem_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U belouser -d belosystem_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Backend NestJS ───────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: belosystem_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://belouser:belopassword@db:5432/belosystem_db
+      NODE_ENV: development
+    ports:
+      - "3000:3000"
+    volumes:
+      # Montamos el codigo fuente para hot-reload en desarrollo
+      - ./backend:/app
+      - /app/node_modules
+    command: npm run start:dev
+
+  # ─── Frontend React/Vite ─────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: development
+    container_name: belosystem_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    env_file:
+      - ./frontend/.env
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev -- --host 0.0.0.0
+
+volumes:
+  postgres_data:
+    driver: local

@@ -1,0 +1,97 @@
+# ============================================================
+# BeloSystem — .gitignore
+# Stack: NestJS + React/Vite + Prisma + Docker + TypeScript
+# ============================================================
+
+# ─── Node.js ─────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm
+.pnp
+.pnp.js
+
+# ─── Build outputs ───────────────────────────────────────────
+dist/
+build/
+out/
+.next/
+.nuxt/
+.output/
+
+# ─── TypeScript ──────────────────────────────────────────────
+*.tsbuildinfo
+
+# ─── Environment variables ───────────────────────────────────
+# NUNCA subir archivos .env con credenciales reales
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# ─── Prisma ──────────────────────────────────────────────────
+# Las migraciones SI se versionan, solo excluir el cliente generado
+backend/node_modules/.prisma/
+backend/src/generated/
+
+# ─── Frontend (Vite) ─────────────────────────────────────────
+frontend/.vite/
+frontend/dist/
+
+# ─── Logs ────────────────────────────────────────────────────
+logs/
+*.log
+*.log.*
+
+# ─── Testing ─────────────────────────────────────────────────
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# ─── IDEs y editores ─────────────────────────────────────────
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+
+# ─── Docker ──────────────────────────────────────────────────
+# No ignorar docker-compose.yml, pero si overrides locales
+docker-compose.override.yml
+
+# ─── Sistema operativo ───────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ─── Herramientas de IA / IDE (generadas por Prisma init) ────
+.claude/
+.windsurf/
+skills-lock.json
+
+# ─── Certificados y claves locales ───────────────────────────
+*.pem
+*.key
+*.cert
+*.p12
+
+# ─── Miscelanea ──────────────────────────────────────────────
+.cache/
+tmp/
+temp/
+.temp/

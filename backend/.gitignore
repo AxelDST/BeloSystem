@@ -1,0 +1,20 @@
+# ─── Node.js ─────────────────────────────────────────────────
+node_modules
+
+# ─── Variables de entorno (NUNCA versionar) ───────────────────
+.env
+
+# ─── Build output de NestJS ───────────────────────────────────
+dist/
+
+# ─── Cliente Prisma generado (se regenera con prisma generate) ─
+src/generated/
+
+# ─── Herramientas de IA / IDE (generadas por Prisma init) ────
+.claude/
+.windsurf/
+.agents/
+skills-lock.json
+
+# ─── Cobertura de tests ───────────────────────────────────────
+coverage/
